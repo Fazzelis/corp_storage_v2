@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Uuid, DateTime, ForeignKey
 
@@ -8,16 +10,15 @@ from datetime import datetime
 class ProjectMember(Base):
     __tablename__ = "project_member"
 
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     project_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("project.id", ondelete="CASCADE"),
-        primary_key=True
+        index=True
     )
-
     user_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("user.id", ondelete="CASCADE"),
-        primary_key=True,
         index=True
     )
     joined_at: Mapped[datetime] = mapped_column(

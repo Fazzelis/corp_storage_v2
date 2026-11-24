@@ -1,4 +1,6 @@
 from configuration import settings, Config
+from core.repositories.project_repository import ProjectRepository
+from core.services.project_service import ProjectService
 from core.services.user_service import UserService
 from core.utils.jwt_util import JwtCodec
 from core.services.auth_service import AuthService
@@ -29,3 +31,9 @@ def get_auth_service(db_session=Depends(get_db)):
 
 def get_user_service(db_session=Depends(get_db)):
     return UserService(user_repo=UserRepository(db_session=db_session))
+
+def get_project_service(db_session=Depends(get_db)):
+    return ProjectService(
+        project_repo=ProjectRepository(db_session=db_session),
+        user_repo=UserRepository(db_session=db_session)
+    )
