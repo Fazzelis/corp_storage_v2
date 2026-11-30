@@ -1,4 +1,5 @@
 from uuid import UUID
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timezone
 
@@ -27,3 +28,72 @@ class ProjectRepository:
         await self._db.commit()
         await self._db.refresh(new_project)
         return new_project
+
+    async def get_all(self, user_id: UUID, page: int, size: int) -> tuple[list[Project], int]:
+        offset =  (page - 1) * size
+
+        total = await self._db.scalar(
+            select(func.count(Project.id))
+            .join(ProjectMember, ProjectMember.project_id == Project.id)
+            .where(
+                ProjectMember.user_id == user_id
+            )
+        )
+
+        result = await self._db.execute(
+            select(Project)
+            .join(ProjectMember, ProjectMember.project_id == Project.id)
+            .where(
+                ProjectMember.user_id == user_id
+            )
+            .order_by(Project.created_at.desc(), Project.id.desc())
+            .limit(size)
+            .offset(offset)
+        )
+        return list(result.scalars().all()), int(total or 0)
+
+    async def get_mine(self, user_id: UUID, page: int, size: int) -> tuple[list[Project], int]:
+        offset = (page - 1) * size
+
+        total = await self._db.scalar(
+            select(func.count(Project.id))
+            .where(
+                Project.owner_id == user_id
+            )
+        )
+
+        result = await self._db.execute(
+            select(Project)
+            .where(
+                Project.owner_id == user_id
+            )
+            .order_by(Project.created_at.desc(), Project.id.desc())
+            .limit(size)
+            .offset(offset)
+        )
+        return list(result.scalars().all()), int(total or 0)
+
+    async def get_joined(self, user_id: UUID, page: int, size: int) -> tuple[list[Project], int]:
+        offset = (page - 1) * size
+
+        total = await self._db.scalar(
+            select(func.count(Project.id))
+            .join(ProjectMember, ProjectMember.project_id == Project.id)
+            .where(
+                ProjectMember.user_id == user_id,
+                Project.owner_id != user_id,
+            )
+        )
+
+        result = await self._db.execute(
+            select(Project)
+            .join(ProjectMember, ProjectMember.project_id == Project.id)
+            .where(
+                ProjectMember.user_id == user_id,
+                Project.owner_id != user_id,
+            )
+            .order_by(Project.created_at.desc(), Project.id.desc())
+            .limit(size)
+            .offset(offset)
+        )
+        return list(result.scalars().all()), int(total or 0)
