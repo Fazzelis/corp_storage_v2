@@ -13,3 +13,7 @@ class ProjectTitlesAndIds(BaseModel):
     pages: int
     has_next: bool
     has_previous: bool
+
+class ProjectFilterDto(BaseModel):
+    filter_name: str
+    filter_enum: str

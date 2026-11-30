@@ -4,13 +4,13 @@ from fastapi.params import Query
 from fastapi.security import HTTPAuthorizationCredentials
 
 from api.schemas.project_schemas import (
-    CreateProjectRequest, ProjectTitlesAndIdsResponse, ProjectTitleAndIdResponse,
+    CreateProjectRequest, ProjectTitlesAndIdsResponse, ProjectTitleAndIdResponse, ProjectFiltersResponse, ProjectFilter,
 )
 from api.schemas.default_schema import DefaultResponse
 from configuration import settings
 from core.dependencies import get_jwt_codec
 from core.enums.jwt_type import TokenType
-from core.enums.project_scope import ProjectScope
+from core.enums.project_scope import ProjectScopeEnum
 from core.utils.jwt_util import JwtCodec
 from core.services.project_service import ProjectService
 from core.dependencies import get_project_service
@@ -34,7 +34,7 @@ async def create_project(
 
 @router.get("", response_model=ProjectTitlesAndIdsResponse)
 async def get_projects(
-        scope: Annotated[ProjectScope, Query()] = ProjectScope.ALL,
+        scope: Annotated[ProjectScopeEnum, Query()] = ProjectScopeEnum.ALL,
         page: Annotated[int, Query(ge=1, description="Номер страницы")] = 1,
         size: Annotated[int, Query(ge=1, le=100, description="Количество элементов на странице")] = 20,
         project_service: ProjectService = Depends(get_project_service),
@@ -58,4 +58,18 @@ async def get_projects(
         pages=result.pages,
         has_next=result.page < result.pages,
         has_previous=result.pages > 1,
+    )
+
+
+@router.get("/filters")
+async def get_project_filters(
+        project_service: ProjectService = Depends(get_project_service)
+):
+    result = await project_service.get_project_filters()
+
+    return ProjectFiltersResponse(
+        filters=[
+            ProjectFilter(filter_name=project_filter.filter_name, filter_enum_value=project_filter.filter_enum)
+            for project_filter in result
+        ]
     )

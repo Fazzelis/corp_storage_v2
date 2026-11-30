@@ -17,3 +17,10 @@ class ProjectTitlesAndIdsResponse(BaseModel):
     pages: int
     has_next: bool
     has_previous: bool
+
+class ProjectFilter(BaseModel):
+    filter_name: str
+    filter_enum_value: str
+
+class ProjectFiltersResponse(BaseModel):
+    filters: list[ProjectFilter]

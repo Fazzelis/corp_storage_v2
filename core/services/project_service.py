@@ -1,5 +1,5 @@
-from core.dto.project_dto import ProjectTitleAndId, ProjectTitlesAndIds
-from core.enums.project_scope import ProjectScope
+from core.dto.project_dto import ProjectTitleAndId, ProjectTitlesAndIds, ProjectFilterDto
+from core.enums.project_scope import ProjectScopeEnum
 from core.exceptions.project_exceptions import ProjectScopeNotFoundException
 from core.repositories.project_repository import ProjectRepository
 from core.repositories.user_repository import UserRepository
@@ -23,15 +23,15 @@ class ProjectService:
 
         return DefaultDto(message="Проект успешно создан")
 
-    async def get_projects(self, user_id: UUID, scope: ProjectScope, page: int, size: int) -> ProjectTitlesAndIds:
+    async def get_projects(self, user_id: UUID, scope: ProjectScopeEnum, page: int, size: int) -> ProjectTitlesAndIds:
         user = await self._user_repository.get_by_id(user_id)
         if not user:
             raise UserNotFound()
-        if scope == ProjectScope.ALL:
+        if scope == ProjectScopeEnum.ALL:
             projects, total = await self._project_repository.get_all(user_id=user_id, page=page, size=size)
-        elif scope == ProjectScope.MY:
+        elif scope == ProjectScopeEnum.MY:
             projects, total = await self._project_repository.get_mine(user_id=user_id, page=page, size=size)
-        elif scope == ProjectScope.OTHERS:
+        elif scope == ProjectScopeEnum.OTHERS:
             projects, total = await self._project_repository.get_joined(user_id=user_id, page=page, size=size)
         else:
             raise ProjectScopeNotFoundException()
@@ -53,3 +53,9 @@ class ProjectService:
             has_next=page < pages,
             has_previous=pages > 1,
         )
+
+    async def get_project_filters(self) -> list[ProjectFilterDto]:
+        return [
+            ProjectFilterDto(filter_enum=scope.value, filter_name=scope.label)
+            for scope in ProjectScopeEnum
+        ]
