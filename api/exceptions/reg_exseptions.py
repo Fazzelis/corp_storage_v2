@@ -15,6 +15,7 @@ from core.exceptions.jwt_exceptions import (
     WrongTokenTypeException,
     TokenDecodeException
 )
+from core.exceptions.project_exceptions import ProjectScopeNotFoundException
 from core.exceptions.user_exceptions import (
     UserNotFound,
     UserMustChangePassword
@@ -116,4 +117,8 @@ def registrate_all_exceptions(app: FastAPI):
     app.add_exception_handler(
         TooSoonToResendCode,
         ExceptionHandler.too_soon_to_resend_code_exception_handler
+    )
+    app.add_exception_handler(
+        ProjectScopeNotFoundException,
+        ExceptionHandler.project_score_not_found_exception_handler
     )

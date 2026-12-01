@@ -39,3 +39,13 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan"
     )
+    owned_projects: Mapped[list["Project"]] = relationship(
+        "Project",
+        back_populates="owner",
+        cascade="all, delete-orphan"
+    )
+    projects: Mapped[list["ProjectMember"]] = relationship(
+        "ProjectMember",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )

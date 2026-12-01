@@ -23,6 +23,7 @@ from core.exceptions.jwt_exceptions import (
     WrongTokenTypeException,
     TokenDecodeException
 )
+from core.exceptions.project_exceptions import ProjectScopeNotFoundException
 from core.exceptions.user_exceptions import (
     UserNotFound,
     UserMustChangePassword
@@ -156,5 +157,10 @@ class ExceptionHandler:
     async def too_soon_to_resend_code_exception_handler(self, exc: TooSoonToResendCode):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc)
+        )
+    async def project_score_not_found_exception_handler(self, exc: ProjectScopeNotFoundException):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc)
         )
