@@ -10,7 +10,7 @@ from api.schemas.default_schema import DefaultResponse
 from configuration import settings
 from core.dependencies import get_jwt_codec
 from core.enums.jwt_type import TokenType
-from core.enums.project_scope import ProjectScopeEnum
+from core.enums.project_scope import ProjectFilterEnum
 from core.utils.jwt_util import JwtCodec
 from core.services.project_service import ProjectService
 from core.dependencies import get_project_service
@@ -34,7 +34,7 @@ async def create_project(
 
 @router.get("", response_model=ProjectTitlesAndIdsResponse)
 async def get_projects(
-        scope: Annotated[ProjectScopeEnum, Query()] = ProjectScopeEnum.ALL,
+        filter: Annotated[ProjectFilterEnum, Query()] = ProjectFilterEnum.ALL,
         page: Annotated[int, Query(ge=1, description="Номер страницы")] = 1,
         size: Annotated[int, Query(ge=1, le=100, description="Количество элементов на странице")] = 20,
         project_service: ProjectService = Depends(get_project_service),
@@ -42,7 +42,7 @@ async def get_projects(
         jwt_codec: JwtCodec = Depends(get_jwt_codec)
 ) -> ProjectTitlesAndIdsResponse:
     access_token = jwt_codec.decode(credentials.credentials, expected_type=TokenType.ACCESS)
-    result = await project_service.get_projects(user_id=access_token.sub, scope=scope, page=page, size=size)
+    result = await project_service.get_projects(user_id=access_token.sub, filter=filter, page=page, size=size)
 
     return ProjectTitlesAndIdsResponse(
         projects=[
@@ -56,8 +56,8 @@ async def get_projects(
         page=result.page,
         size=result.size,
         pages=result.pages,
-        has_next=result.page < result.pages,
-        has_previous=result.pages > 1,
+        has_next=result.has_next,
+        has_previous=result.has_previous,
     )
 
 
