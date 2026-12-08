@@ -1,4 +1,6 @@
 from uuid import UUID
+
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timezone
 
@@ -36,3 +38,21 @@ class DocumentRepository:
         self._db.add(new_document_collaboration)
         await self._db.commit()
         return new_document, new_document_collaboration
+
+    async def get_by_project_id(self, project_id: UUID, page: int, size: int) -> tuple[list[Document], int]:
+        offset = (page - 1) * size
+
+        total = await self._db.scalar(
+            select(func.count(Document.id))
+            .where(Document.project_id == project_id)
+        )
+
+        result = await self._db.execute(
+            select(Document)
+            .where(Document.project_id == project_id)
+            .order_by(Document.created_at.desc(), Document.id)
+            .limit(size)
+            .offset(offset)
+        )
+
+        return list(result.scalars().all()), int(total or 0)

@@ -3,6 +3,7 @@ from io import BytesIO
 from docx import Document as DocxDocument
 from pathlib import Path
 
+from core.dto.document_dto import DocumentsDto, DocumentDto
 from core.exceptions.project_exceptions import ProjectNotFoundException
 from core.exceptions.user_exceptions import UserNotFound
 from core.repositories.user_repository import UserRepository
@@ -61,4 +62,33 @@ class DocumentService:
 
         return DefaultDto(
             message="Документ успешно создался"
+        )
+
+    async def get_documents(self, user_id: UUID, project_id: UUID, page: int, size: int):
+        user = await self._user_repository.get_by_id(user_id=user_id)
+        if not user:
+            raise UserNotFound()
+
+        project = await self._project_repository.get_by_id(project_id=project_id, user_id=user_id)
+        if not project:
+            raise ProjectNotFoundException()
+
+        documents, total = await self._document_repository.get_by_project_id(project_id=project.id, page=page, size=size)
+        pages = (total + size - 1) // size
+
+        return DocumentsDto(
+            documents=[
+                DocumentDto(
+                    document_id=document.id,
+                    document_name=document.name,
+                    created_at=document.created_at
+                )
+                for document in documents
+            ],
+            total=total,
+            page=page,
+            pages=pages,
+            size=size,
+            has_next=page < pages,
+            has_previous= page > 1
         )
