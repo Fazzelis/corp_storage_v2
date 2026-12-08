@@ -17,14 +17,14 @@ router = APIRouter(
     tags=["Document"]
 )
 
-@router.post("")
+@router.post("", response_model=DefaultResponse)
 async def create_document(
         project_id: Annotated[UUID, Path(description="ID проекта")],
         payload: CreateDocumentRequest,
         document_service: DocumentService = Depends(get_document_service),
         credentials: HTTPAuthorizationCredentials = Depends(settings.http_bearer),
         jwt_codec: JwtCodec = Depends(get_jwt_codec)
-):
+) -> DefaultResponse:
     access_token = jwt_codec.decode(credentials.credentials, expected_type=TokenType.ACCESS)
     result = await document_service.create_document(
         project_id=project_id,
