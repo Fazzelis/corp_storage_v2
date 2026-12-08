@@ -1,6 +1,5 @@
 from uuid import UUID, uuid4
 from datetime import datetime
-
 from sqlalchemy import String, Uuid, DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -55,7 +54,7 @@ class Document(Base):
         back_populates="owned_documents"
     )
 
-    collaboration: Mapped["DocimentCollaboration"] = relationship(
+    collaboration: Mapped["DocumentCollaboration"] = relationship(
         "DocumentCollaboration",
         back_populates="document",
         uselist=False,

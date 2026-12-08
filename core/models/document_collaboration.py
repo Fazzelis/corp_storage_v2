@@ -1,5 +1,4 @@
 from uuid import UUID
-
 from sqlalchemy import String, Uuid, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

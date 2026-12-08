@@ -23,7 +23,10 @@ from core.exceptions.jwt_exceptions import (
     WrongTokenTypeException,
     TokenDecodeException
 )
-from core.exceptions.project_exceptions import ProjectScopeNotFoundException
+from core.exceptions.project_exceptions import (
+    ProjectScopeNotFoundException,
+    ProjectNotFoundException
+)
 from core.exceptions.user_exceptions import (
     UserNotFound,
     UserMustChangePassword
@@ -160,6 +163,11 @@ class ExceptionHandler:
             detail=str(exc)
         )
     async def project_score_not_found_exception_handler(self, exc: ProjectScopeNotFoundException):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc)
+        )
+    async def project_not_found_exception_handler(self, exc: ProjectNotFoundException):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc)
