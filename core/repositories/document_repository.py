@@ -29,9 +29,8 @@ class DocumentRepository:
             created_by=user_id,
         )
         self._db.add(new_document)
-        await self._db.flush()
         new_document_collaboration = DocumentCollaboration(
-            document_id=new_document.id,
+            document_id=document_id,
             room_id=room_id,
             initial_update_path=None
         )

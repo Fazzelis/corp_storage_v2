@@ -42,7 +42,8 @@ class DocumentService:
         document_id = uuid4()
         document_path = project_dir/f"{str(document_id)}.docx"
 
-        room_id = str(uuid4())
+        # room_id = str(uuid4())
+        room_id = f"docx:{document_id}"
 
         try:
             with document_path.open("xb") as file:
