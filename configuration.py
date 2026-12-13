@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import ClassVar
 from fastapi.security import HTTPBearer
@@ -41,9 +43,14 @@ class Config(BaseSettings):
     avatar_fil_formats: set = {"JPEG", "PNG"}
     avatars_dir: str = "attachments/employer-avatars"
 
+    project_dir: str = "attachments"
+
     recovery_code_attempts: int = 5
 
     resend_code_timer: int = 60 # секунды
+
+    betteroffice_dir: Path
+    bun_exe: str
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -14,12 +14,14 @@ class ProjectMember(Base):
     project_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("project.id", ondelete="CASCADE"),
-        index=True
+        index=True,
+        nullable=False
     )
     user_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("user.id", ondelete="CASCADE"),
-        index=True
+        index=True,
+        nullable=False
     )
     joined_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

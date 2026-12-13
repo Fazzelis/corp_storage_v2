@@ -29,6 +29,17 @@ class ProjectRepository:
         await self._db.refresh(new_project)
         return new_project
 
+    async def get_by_id(self, project_id: UUID, user_id: UUID) -> Project | None:
+        result = await self._db.execute(
+            select(Project)
+            .join(ProjectMember, ProjectMember.project_id == Project.id)
+            .where(
+                Project.id == project_id,
+                ProjectMember.user_id == user_id
+            )
+        )
+        return result.scalar_one_or_none()
+
     async def get_all(self, user_id: UUID, page: int, size: int) -> tuple[list[Project], int]:
         offset =  (page - 1) * size
 

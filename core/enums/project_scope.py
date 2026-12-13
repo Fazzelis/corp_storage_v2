@@ -1,6 +1,6 @@
 from enum import Enum
 
-class ProjectScopeEnum(Enum):
+class ProjectFilterEnum(Enum):
     ALL = "all"
     MY = "my"
     OTHERS = "others"
@@ -8,7 +8,7 @@ class ProjectScopeEnum(Enum):
     @property
     def label(self):
         return {
-            ProjectScopeEnum.ALL: "Все",
-            ProjectScopeEnum.MY: "Мои",
-            ProjectScopeEnum.OTHERS: "Приглашенные"
+            ProjectFilterEnum.ALL: "Все",
+            ProjectFilterEnum.MY: "Мои",
+            ProjectFilterEnum.OTHERS: "Приглашенные"
         }[self]
