@@ -9,6 +9,7 @@ class DocumentShortInfo(BaseModel):
     document_id: UUID
     document_name: str
     created_at: datetime
+    created_by: str
 
 class DocumentsResponse(BaseModel):
     documents: list[DocumentShortInfo]
@@ -18,3 +19,8 @@ class DocumentsResponse(BaseModel):
     pages: int
     has_next: bool
     has_previous: bool
+
+class DocumentOpenResponse(BaseModel):
+    document_id: UUID
+    document_name: str
+    room_id: str

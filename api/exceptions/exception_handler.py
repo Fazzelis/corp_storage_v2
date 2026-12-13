@@ -17,6 +17,7 @@ from core.exceptions.avatar_exceptions import (
     FailToWriteAvatarException,
     ImageNotFoundAvatarException
 )
+from core.exceptions.document_exceptions import DocumentNotFoundException
 from core.exceptions.jwt_exceptions import (
     JwtTypeNotFoundException,
     ExpiredTokenException,
@@ -168,6 +169,11 @@ class ExceptionHandler:
             detail=str(exc)
         )
     async def project_not_found_exception_handler(self, exc: ProjectNotFoundException):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc)
+        )
+    async def document_not_found_exception_handler(self, exc: DocumentNotFoundException):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc)

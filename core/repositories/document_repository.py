@@ -4,6 +4,8 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timezone
 
+from sqlalchemy.orm import selectinload
+
 from core.models.document import Document
 from core.models.document_collaboration import DocumentCollaboration
 
@@ -18,7 +20,8 @@ class DocumentRepository:
             document_name: str,
             document_path: str,
             user_id: UUID,
-            room_id: str
+            room_id: str,
+            initial_update_path=str
     ) -> tuple[Document, DocumentCollaboration]:
         new_document = Document(
             id=document_id,
@@ -32,7 +35,7 @@ class DocumentRepository:
         new_document_collaboration = DocumentCollaboration(
             document_id=document_id,
             room_id=room_id,
-            initial_update_path=None
+            initial_update_path=initial_update_path
         )
         self._db.add(new_document_collaboration)
         await self._db.commit()
@@ -48,6 +51,9 @@ class DocumentRepository:
 
         result = await self._db.execute(
             select(Document)
+            .options(
+                selectinload(Document.creator)
+            )
             .where(Document.project_id == project_id)
             .order_by(Document.created_at.desc(), Document.id)
             .limit(size)
@@ -55,3 +61,17 @@ class DocumentRepository:
         )
 
         return list(result.scalars().all()), int(total or 0)
+
+    async def get_by_document_id_with_collaboration(self, project_id: UUID, document_id: UUID) -> Document | None:
+        result = await self._db.execute(
+            select(Document)
+            .options(
+                selectinload(Document.collaboration)
+            )
+            .where(
+                Document.id == document_id,
+                Document.project_id == project_id
+            )
+        )
+
+        return result.scalar_one_or_none()

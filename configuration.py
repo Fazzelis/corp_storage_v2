@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import ClassVar
 from fastapi.security import HTTPBearer
@@ -46,6 +48,9 @@ class Config(BaseSettings):
     recovery_code_attempts: int = 5
 
     resend_code_timer: int = 60 # секунды
+
+    betteroffice_dir: Path
+    bun_exe: str
 
     model_config = SettingsConfigDict(
         env_file=".env",

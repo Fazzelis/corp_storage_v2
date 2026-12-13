@@ -9,6 +9,7 @@ from core.exceptions.auth_exceptions import (
     TooManyAttempts,
     TooSoonToResendCode
 )
+from core.exceptions.document_exceptions import DocumentNotFoundException
 from core.exceptions.jwt_exceptions import (
     JwtTypeNotFoundException,
     ExpiredTokenException,
@@ -128,4 +129,8 @@ def registrate_all_exceptions(app: FastAPI):
     app.add_exception_handler(
         ProjectNotFoundException,
         ExceptionHandler.project_not_found_exception_handler
+    )
+    app.add_exception_handler(
+        DocumentNotFoundException,
+        ExceptionHandler.document_not_found_exception_handler
     )

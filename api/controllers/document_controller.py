@@ -1,10 +1,12 @@
 from typing import Annotated
 from uuid import UUID
-from fastapi import APIRouter, Path, Depends
+from fastapi import APIRouter, Path, Depends, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.params import Query
+from fastapi.responses import FileResponse
 
-from api.schemas.document_schemas import CreateDocumentRequest, DocumentsResponse, DocumentShortInfo
+from api.schemas.document_schemas import CreateDocumentRequest, DocumentsResponse, DocumentShortInfo, \
+    DocumentOpenResponse
 from configuration import settings
 from core.dependencies import get_jwt_codec
 from core.enums.jwt_type import TokenType
@@ -54,7 +56,8 @@ async def get_documents(
             DocumentShortInfo(
                 document_id=document.document_id,
                 document_name=document.document_name,
-                created_at=document.created_at
+                created_at=document.created_at,
+                created_by=document.created_by
             )
             for document in result.documents
         ],
@@ -64,4 +67,66 @@ async def get_documents(
         pages=result.pages,
         has_next=result.has_next,
         has_previous=result.has_previous,
+    )
+
+@router.get("/{document_id}", response_model=DocumentOpenResponse)
+async def open_document(
+        project_id: UUID,
+        document_id: UUID,
+        document_service: DocumentService = Depends(get_document_service),
+        credentials: HTTPAuthorizationCredentials = Depends(settings.http_bearer),
+        jwt_codec: JwtCodec = Depends(get_jwt_codec)
+) -> DocumentOpenResponse:
+    access_token = jwt_codec.decode(credentials.credentials, expected_type=TokenType.ACCESS)
+    result = await document_service.open_document(
+        project_id=project_id,
+        document_id=document_id,
+        user_id=access_token.sub
+    )
+
+    return DocumentOpenResponse(
+        document_id=result.document_id,
+        document_name=result.document_name,
+        room_id=result.room_id,
+    )
+
+@router.get("/{document_id}/content")
+async def get_document_content(
+        project_id: UUID,
+        document_id: UUID,
+        document_service: DocumentService = Depends(get_document_service),
+        credentials: HTTPAuthorizationCredentials = Depends(settings.http_bearer),
+        jwt_codec: JwtCodec = Depends(get_jwt_codec)
+):
+    access_token = jwt_codec.decode(credentials.credentials, expected_type=TokenType.ACCESS)
+    result = await document_service.get_document_content(
+        project_id=project_id,
+        document_id=document_id,
+        user_id=access_token.sub
+    )
+
+    return FileResponse(
+        path=result.document_path,
+        filename=f"{result.document_name}.docx",
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+
+@router.get("/{document_id}/initial-state")
+async def get_document_initial_state(
+project_id: UUID,
+        document_id: UUID,
+        document_service: DocumentService = Depends(get_document_service),
+        credentials: HTTPAuthorizationCredentials = Depends(settings.http_bearer),
+        jwt_codec: JwtCodec = Depends(get_jwt_codec)
+):
+    access_token = jwt_codec.decode(credentials.credentials, expected_type=TokenType.ACCESS)
+    result = await document_service.get_initial_state(
+        project_id=project_id,
+        document_id=document_id,
+        user_id=access_token.sub
+    )
+    return Response(
+        content=result,
+        media_type="application/octet-stream",
     )
