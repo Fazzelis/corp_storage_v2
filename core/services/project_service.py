@@ -1,6 +1,7 @@
 from core.dto.project_dto import ProjectTitleAndId, ProjectTitlesAndIds, ProjectFilterDto
 from core.enums.project_scope import ProjectFilterEnum
-from core.exceptions.project_exceptions import ProjectScopeNotFoundException
+from core.exceptions.project_exceptions import ProjectScopeNotFoundException, ProjectNotFoundException, \
+    ProjectInviteAccessDeniedException
 from core.repositories.project_repository import ProjectRepository
 from core.repositories.user_repository import UserRepository
 from core.exceptions.user_exceptions import (
@@ -59,3 +60,29 @@ class ProjectService:
             ProjectFilterDto(filter_enum=scope.value, filter_name=scope.label)
             for scope in ProjectFilterEnum
         ]
+
+    async def invite_into_project(
+            self,
+            user_id: UUID,
+            project_id: UUID,
+            invited_employee_email: str,
+    ) -> DefaultDto:
+        user = await self._user_repository.get_by_id(user_id)
+        if not user:
+            raise UserNotFound()
+        project = await self._project_repository.get_by_id(project_id)
+        if not project:
+            raise ProjectNotFoundException()
+        if project.owner_id != user_id:
+            raise ProjectInviteAccessDeniedException()
+
+        invited_user = await self._user_repository.get_by_email(email=invited_employee_email)
+        if not invited_user:
+            raise UserNotFound()
+
+        new_project_member = await self._project_repository.add_user_into_project(
+            user_id=invited_user.id,
+            project_id=project.id,
+        )
+
+        return DefaultDto(message="Приглашение успешно отправлено!")

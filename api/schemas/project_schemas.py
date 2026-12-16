@@ -1,5 +1,6 @@
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
+
 
 class CreateProjectRequest(BaseModel):
     project_title: str
@@ -24,3 +25,7 @@ class ProjectFilter(BaseModel):
 
 class ProjectFiltersResponse(BaseModel):
     filters: list[ProjectFilter]
+
+class ProjectInviteRequest(BaseModel):
+    invited_employee_email: EmailStr
+    project_id: UUID

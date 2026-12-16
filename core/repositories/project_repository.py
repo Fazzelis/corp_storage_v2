@@ -108,3 +108,15 @@ class ProjectRepository:
             .offset(offset)
         )
         return list(result.scalars().all()), int(total or 0)
+
+    async def add_user_into_project(self, user_id: UUID, project_id: UUID) -> ProjectMember:
+        new_member = ProjectMember(
+            project_id=project_id,
+            user_id=user_id,
+            joined_at=datetime.now(timezone.utc),
+        )
+
+        self._db.add(new_member)
+        await self._db.commit()
+        await self._db.refresh(new_member)
+        return new_member

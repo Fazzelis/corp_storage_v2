@@ -26,7 +26,7 @@ from core.exceptions.jwt_exceptions import (
 )
 from core.exceptions.project_exceptions import (
     ProjectScopeNotFoundException,
-    ProjectNotFoundException
+    ProjectNotFoundException, ProjectInviteAccessDeniedException
 )
 from core.exceptions.user_exceptions import (
     UserNotFound,
@@ -176,5 +176,10 @@ class ExceptionHandler:
     async def document_not_found_exception_handler(self, exc: DocumentNotFoundException):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc)
+        )
+    async def project_invite_access_denied_exception_handler(self, exc: ProjectInviteAccessDeniedException):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
             detail=str(exc)
         )

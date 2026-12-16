@@ -18,7 +18,7 @@ from core.exceptions.jwt_exceptions import (
 )
 from core.exceptions.project_exceptions import (
     ProjectScopeNotFoundException,
-    ProjectNotFoundException
+    ProjectNotFoundException, ProjectInviteAccessDeniedException
 )
 from core.exceptions.user_exceptions import (
     UserNotFound,
@@ -133,4 +133,8 @@ def registrate_all_exceptions(app: FastAPI):
     app.add_exception_handler(
         DocumentNotFoundException,
         ExceptionHandler.document_not_found_exception_handler
+    )
+    app.add_exception_handler(
+        ProjectInviteAccessDeniedException,
+        ExceptionHandler.project_invite_access_denied_exception_handler
     )
